@@ -1,0 +1,22 @@
+{
+ "id": "20261211-164623-6832",
+ "created": 1797025583.079484,
+ "name": "Reaction - Jensen Huang - Version A (Main)b.mp4",
+ "root": "arch",
+ "path": "Reaction - Jensen Huang - Version A (Main)b.mp4",
+ "caption": "test",
+ "platforms": {
+  "ig": true,
+  "fb": true,
+  "yt": true,
+  "tt": true
+ },
+ "trial": true,
+ "title": "Reaction - Jensen Huang - Version A (Main)b",
+ "yt_vis": "public",
+ "yt_kids": false,
+ "when": 1797025583.079484,
+ "video_url": "https://media.zernio.com/temp/1797025583421_22587ef4a91a0c8e_Reaction_-_Jensen_Huang_-_Version_A__Main_b.mp4",
+ "uploaded": 1797025583.079484,
+ "status": "scheduled"
+}
