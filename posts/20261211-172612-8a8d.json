@@ -1,0 +1,24 @@
+{
+ "id": "20261211-172612-8a8d",
+ "created": 1797027972.294,
+ "source": "phone",
+ "caption": "Testttttt",
+ "platforms": {
+  "ig": true,
+  "fb": true,
+  "yt": true,
+  "tt": true
+ },
+ "trial": true,
+ "title": "Yoooo",
+ "yt_vis": "public",
+ "yt_kids": false,
+ "when": 1797027972.294,
+ "status": "scheduled",
+ "video_url": "https://media.zernio.com/temp/1797027972538_b10f1eff22e3cbd2_IMG_9198.mov",
+ "uploaded": 1797027981.116,
+ "name": "IMG_9198.mov",
+ "thumb": null,
+ "root": null,
+ "path": null
+}
