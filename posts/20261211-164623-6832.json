@@ -18,7 +18,7 @@
  "when": 1797025583.079484,
  "video_url": "https://media.zernio.com/temp/1797025583421_22587ef4a91a0c8e_Reaction_-_Jensen_Huang_-_Version_A__Main_b.mp4",
  "uploaded": 1797025583.079484,
- "status": "posting",
+ "status": "posted",
  "started": 1797025598.850114,
  "results": {
   "ig": {
@@ -33,6 +33,19 @@
    "id": "1156492503783935",
    "url": "https://www.facebook.com/reel/1156492503783935",
    "at": 1797025711.052302
+  },
+  "tt": {
+   "ok": true,
+   "url": "https://www.tiktok.com/@juanpablogomez.g/video/7718166604143529230",
+   "zernio": "6b1c6fb185a1716564d7f2c4",
+   "at": 1797025840.7582107
+  },
+  "yt": {
+   "ok": true,
+   "url": "https://www.youtube.com/watch?v=-0tLVC5Ure4",
+   "zernio": "6b1c6fb185a1716564d7f2c4",
+   "at": 1797025840.7582123
   }
- }
+ },
+ "finished": 1797025840.7582166
 }
