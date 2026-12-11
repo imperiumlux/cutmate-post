@@ -1,0 +1,23 @@
+name: Post scheduled videos
+# CutMate (on JP's Mac) drops one file per post in posts/. Every 5 minutes this checks for posts that are due
+# and publishes them: Instagram (Reel or Trial Reel) + Facebook Page through Meta, TikTok + YouTube through Zernio.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: post
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post what's due
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
+        run: python3 post.py
