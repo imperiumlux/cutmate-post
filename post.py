@@ -120,15 +120,17 @@ def post_zernio(p, keys):
     if not plats:
         return out
     title = (p.get("title") or p.get("name") or "").strip()
-    title = (title[:90] + " #Shorts").strip() if title else None
+    title = (title[:90] + " #Shorts").strip() if title else "#Shorts"
+    vis = p.get("yt_vis") if p.get("yt_vis") in ("public", "unlisted", "private") else "public"
+    for x in plats:   # YouTube options live inside its own platforms[] entry (docs.zernio.com/platforms/youtube/posts)
+        if x["platform"] == "youtube":
+            x["platformSpecificData"] = {"title": title, "visibility": vis, "madeForKids": bool(p.get("yt_kids"))}
     body = {"content": p.get("caption") or "", "mediaItems": [{"type": "video", "url": p["video_url"]}],
-            "platforms": plats, "publishNow": True, "visibility": "public",
+            "platforms": plats, "publishNow": True,
             "tiktokSettings": {"privacy_level": "PUBLIC_TO_EVERYONE", "allow_comment": True, "allow_duet": True,
                                "allow_stitch": True, "commercial_content_type": "none",
                                "content_preview_confirmed": True, "express_consent_given": True,
                                "media_type": "video", "video_made_with_ai": False}}
-    if title:
-        body["title"] = title
     po = zernio("POST", "/posts", body)
     po = po.get("post", po)
     pid = po.get("_id") or po.get("id")
