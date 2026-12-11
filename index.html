@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CutMate Post">
+<meta name="theme-color" content="#0c0d0f">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>CutMate Post</title>
+<style>
+:root { --bg:#0c0d0f; --panel:#16181b; --panel2:#1d2024; --line:#2a2d32; --text:#f2f2f2; --muted:#8b9096; --accent:#19d3c5; --gold:#d4af37; --bad:#ff6b5b; --warn:#ffd60a; --ok:#30d158; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; }
+body { padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 90px); }
+h1 { font-size: 22px; margin: 4px 0 2px; display: flex; align-items: center; gap: 8px; }
+h1 i { width: 12px; height: 12px; background: var(--accent); transform: rotate(45deg); border-radius: 2px; display: inline-block; }
+h2 { font-size: 17px; margin: 22px 0 10px; }
+.muted { color: var(--muted); font-size: 13px; }
+button, .btn { font: inherit; border: 1px solid var(--line); background: var(--panel2); color: var(--text); border-radius: 11px; padding: 10px 14px; cursor: pointer; }
+button.accent { background: var(--accent); color: #031; border-color: var(--accent); font-weight: 700; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; }
+input, textarea, select { font: inherit; font-size: 16px; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color-scheme: dark; }
+textarea { min-height: 96px; resize: vertical; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.stack > * + * { margin-top: 10px; }
+.acc { font-size: 12px; color: var(--muted); }
+.fab { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 20; padding: 15px; font-size: 17px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+/* compose sheet */
+.sheet { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 30px); display: none; }
+.sheet.on { display: block; }
+.sheet-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.pick { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.pick .ph { width: 96px; aspect-ratio: 9/16; border-radius: 10px; background: #000 center/cover; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 28px; }
+.plats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plat { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 14px; }
+.plat input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.yt { background: rgba(255,0,0,.05); border: 1px solid rgba(255,80,80,.3); border-radius: 12px; padding: 12px; }
+.yt b { color: #ff8a80; font-size: 13px; }
+.yt label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.prog { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; display: none; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+/* calendar */
+.wk { display: flex; align-items: center; gap: 8px; }
+.wk b { flex: 1; text-align: center; font-size: 15px; }
+.wk button { padding: 6px 13px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
+.day { text-align: center; padding: 6px 0 7px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.day b { display: block; font-size: 16px; color: var(--text); }
+.day.today { border-color: var(--accent); color: var(--accent); }
+.day .dots { display: flex; gap: 2px; justify-content: center; height: 6px; margin-top: 3px; }
+.day .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.dgroup { margin-top: 14px; }
+.dgroup h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+.post { display: grid; grid-template-columns: 54px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+.post.posting { border-left-color: var(--warn); } .post.posted { border-left-color: var(--ok); } .post.failed { border-left-color: var(--bad); }
+.post .th { width: 54px; aspect-ratio: 9/16; border-radius: 7px; background: #000 center/cover; }
+.post .t { font-weight: 700; } .post .st { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; color: var(--muted); }
+.post.failed .st { color: var(--bad); } .post.posted .st { color: var(--ok); } .post.posting .st { color: var(--warn); }
+.post .nm { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post .cap { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.chip { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--c); color: var(--c); text-decoration: none; }
+.chip.ok { background: var(--c); color: #000; }
+.chip.bad { border-style: dashed; opacity: .6; text-decoration: line-through; }
+.chip.wait { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.post .err { color: var(--bad); font-size: 12px; margin-top: 4px; }
+.post .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.post .acts button { padding: 6px 10px; font-size: 13px; }
+.toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%); background: #222; border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; z-index: 50; font-size: 14px; max-width: 92vw; display: none; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<h1><i></i> CutMate Post</h1>
+<div class="acc" id="acc">Loading…</div>
+
+<div id="setup" class="card stack" style="display:none;margin-top:14px">
+  <b>Connect this phone (one time)</b>
+  <div class="muted">Paste the same 2 keys you use in CutMate. They stay on this phone only.</div>
+  <input type="password" id="kZn" placeholder="Zernio API key (sk_…)" autocomplete="off">
+  <input type="password" id="kGh" placeholder="GitHub key (github_pat_…)" autocomplete="off">
+  <button class="accent" id="kGo">Connect</button>
+  <div class="muted" id="kMsg"></div>
+</div>
+
+<div id="main" style="display:none">
+  <h2>Calendar</h2>
+  <div class="wk"><button id="wPrev">‹</button><b id="wLab"></b><button id="wNext">›</button></div>
+  <div class="days" id="days"></div>
+  <div id="list"></div>
+  <details style="margin-top:28px"><summary>Settings</summary>
+    <div class="stack" style="margin-top:10px"><div class="muted">Keys are saved on this phone only.</div><button class="danger" id="kOut">Disconnect this phone</button></div>
+  </details>
+  <button class="accent fab" id="newBtn">＋ New post</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-h"><b id="shTitle" style="font-size:18px">New post</b><button id="shClose">Cancel</button></div>
+  <div class="stack">
+    <div class="pick">
+      <div class="ph" id="ph">＋</div>
+      <div class="stack">
+        <label class="btn" style="text-align:center;display:block">Choose video<input type="file" id="file" accept="video/*" style="display:none"></label>
+        <div class="muted" id="fName">Camera roll, or Files → Dropbox for your CutMate exports.</div>
+      </div>
+    </div>
+    <textarea id="cap" placeholder="Caption + hashtags (one caption for every platform)"></textarea>
+    <div class="plats">
+      <label class="plat"><input type="checkbox" id="pIg"> Instagram - Main Feed</label>
+      <label class="plat"><input type="checkbox" id="pTr"> Instagram - Trial Reel</label>
+      <label class="plat"><input type="checkbox" id="pFb"> Facebook</label>
+      <label class="plat"><input type="checkbox" id="pTt"> TikTok</label>
+      <label class="plat"><input type="checkbox" id="pYt"> YouTube</label>
+    </div>
+    <div class="yt" id="ytBox">
+      <b>YouTube settings</b>
+      <label>Title</label><input id="ytTitle" maxlength="90" placeholder="Short hook (#Shorts is added for you)">
+      <label>Audience</label><select id="ytKids"><option value="no">No, it's not made for kids</option><option value="yes">Yes, it's made for kids</option></select>
+      <label>Visibility</label><select id="ytVis"><option value="public">Public — everyone can watch</option><option value="unlisted">Unlisted — anyone with the link</option><option value="private">Private — only you</option></select>
+    </div>
+    <div><div class="muted" style="margin-bottom:4px">When</div><input type="datetime-local" id="when"></div>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="muted" id="shMsg"></div>
+    <div class="row"><button class="accent" id="bSched" style="flex:1">Schedule</button><button id="bNow" style="flex:1">Post now</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const REPO = "imperiumlux/cutmate-post", GH = "https://api.github.com", ZN = "https://zernio.com/api/v1";
+const MAX_AHEAD = 6 * 86400;   // Zernio keeps an upload 7 days until a post uses it
+const PL = [["ig", "Instagram", "IG", "#E1306C"], ["fb", "Facebook", "FB", "#1877F2"], ["yt", "YouTube", "YT", "#FF0033"], ["tt", "TikTok", "TT", "#25F4EE"]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const K = { get zn() { try { return localStorage.getItem("cm_zn") || ""; } catch (e) { return ""; } },
+            get gh() { try { return localStorage.getItem("cm_gh") || ""; } catch (e) { return ""; } } };
+const S = { posts: [], off: 0, edit: null, file: null, thumb: null, busy: false };
+let toastT;
+function toast(m, ms) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", ms || 2600); }
+
+async function gh(method, path, body, raw) {
+  const r = await fetch(GH + path, { method, cache: "no-store", headers: Object.assign({ Authorization: "Bearer " + K.gh, Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json" }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { const t = await r.text(); throw new Error("GitHub " + r.status + ": " + t.slice(0, 160)); }
+  if (r.status === 204) return null;
+  return raw ? r.text() : r.json();
+}
+async function zn(method, path, body, key) {
+  const r = await fetch(ZN + path, { method, headers: Object.assign({ Authorization: "Bearer " + (key || K.zn) }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = { raw: t }; }
+  if (!r.ok) throw new Error("Zernio " + r.status + ": " + (j.error || t).toString().slice(0, 160));
+  return j;
+}
+const b64 = s => { const b = new TextEncoder().encode(s); let o = ""; for (let i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); };
+
+// ---- posts in the repo (same files CutMate reads) ----
+const blobs = {};
+async function loadPosts() {
+  const t = await gh("GET", `/repos/${REPO}/git/trees/main?recursive=1`);
+  const out = [];
+  for (const it of t.tree || []) {
+    if (!(it.path.startsWith("posts/") && it.path.endsWith(".json"))) continue;
+    if (!blobs[it.sha]) { try { blobs[it.sha] = JSON.parse(await gh("GET", `/repos/${REPO}/contents/${encodeURI(it.path)}`, null, true)); } catch (e) { continue; } }
+    out.push(Object.assign({}, blobs[it.sha], { _sha: it.sha, _path: it.path }));
+  }
+  S.posts = out.sort((a, b) => (a.when || 0) - (b.when || 0));
+}
+async function writePost(p, msg) {
+  const pth = `posts/${p.id}.json`;
+  let sha; try { sha = (await gh("GET", `/repos/${REPO}/contents/${pth}`)).sha; } catch (e) { sha = undefined; }
+  const clean = {}; Object.keys(p).forEach(k => { if (!k.startsWith("_")) clean[k] = p[k]; });
+  const body = { message: msg, content: b64(JSON.stringify(clean, null, 1)) }; if (sha) body.sha = sha;
+  await gh("PUT", `/repos/${REPO}/contents/${pth}`, body);
+}
+async function dispatch() { try { await gh("POST", `/repos/${REPO}/actions/workflows/post.yml/dispatches`, { ref: "main" }); } catch (e) { console.warn(e); } }
+const newId = () => { const d = new Date(), z = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}-${Math.random().toString(16).slice(2, 6)}`; };
+
+// ---- video: thumbnail + upload to Zernio storage ----
+function makeThumb(file) {
+  return new Promise(res => {
+    const v = document.createElement("video"), url = URL.createObjectURL(file); let done = false;
+    const fin = x => { if (done) return; done = true; URL.revokeObjectURL(url); res(x); };
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    v.onloadeddata = () => { try { v.currentTime = Math.min(0.6, (v.duration || 1) / 3); } catch (e) { fin(null); } };
+    v.onseeked = () => { try { const w = 135, h = Math.round(w * (v.videoHeight / v.videoWidth || 16 / 9)); const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(v, 0, 0, w, h); fin(c.toDataURL("image/jpeg", 0.6)); } catch (e) { fin(null); } };
+    v.onerror = () => fin(null); setTimeout(() => fin(null), 8000);
+  });
+}
+async function upload(file, onp) {
+  const ctype = file.type || (/\.mov$/i.test(file.name) ? "video/quicktime" : "video/mp4");
+  const pre = await zn("POST", "/media/presign", { filename: file.name || "video.mp4", contentType: ctype, size: file.size });
+  await new Promise((ok, bad) => {
+    const x = new XMLHttpRequest(); x.open("PUT", pre.uploadUrl); x.setRequestHeader("Content-Type", ctype);
+    x.upload.onprogress = e => e.lengthComputable && onp(e.loaded / e.total);
+    x.onload = () => x.status >= 200 && x.status < 300 ? ok() : bad(new Error("Upload failed (" + x.status + ")"));
+    x.onerror = () => bad(new Error("Upload was blocked or the connection dropped"));
+    x.send(file);
+  });
+  return pre.publicUrl;
+}
+
+// ---- calendar (week strip + day-by-day list) ----
+function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay() + 7 * S.off); return d; }
+function chips(p) {
+  const res = p.results || {};
+  return PL.filter(([k]) => (p.platforms || {})[k]).map(([k, n, ab, c]) => { const r = res[k];
+    const cls = r ? (r.ok ? "ok" : "bad") : p.status === "posting" ? "wait" : "";
+    const lab = ab + (k === "ig" && p.trial ? "·Trial" : "");
+    return r && r.ok && r.url ? `<a class="chip ok" style="--c:${c}" href="${esc(r.url)}" target="_blank">${lab} ↗</a>` : `<span class="chip ${cls}" style="--c:${c}">${lab}</span>`; }).join("");
+}
+function render() {
+  const ws = weekStart(), we = new Date(ws); we.setDate(we.getDate() + 7);
+  const f = d => d.toLocaleDateString([], { month: "short", day: "numeric" });
+  const last = new Date(we); last.setDate(last.getDate() - 1);
+  $("#wLab").textContent = S.off === 0 ? "This week" : `${f(ws)} – ${f(last)}`;
+  const inWk = S.posts.filter(p => p.when && p.when * 1000 >= ws && p.when * 1000 < we);
+  const today = new Date().toDateString();
+  $("#days").innerHTML = [...Array(7)].map((_, i) => { const d = new Date(ws); d.setDate(d.getDate() + i);
+    const n = inWk.filter(p => new Date(p.when * 1000).toDateString() === d.toDateString()).length;
+    return `<div class="day ${d.toDateString() === today ? "today" : ""}">${d.toLocaleDateString([], { weekday: "short" })}<b>${d.getDate()}</b><div class="dots">${"<i></i>".repeat(Math.min(n, 4))}</div></div>`; }).join("");
+  const groups = {};
+  inWk.forEach(p => { const k = new Date(p.when * 1000).toDateString(); (groups[k] = groups[k] || []).push(p); });
+  const keys = Object.keys(groups);
+  $("#list").innerHTML = keys.length ? keys.map(k => `<div class="dgroup"><h3>${new Date(k).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}${k === today ? " · Today" : ""}</h3>${groups[k].map(p => {
+    const err = Object.values(p.results || {}).map(r => r && r.error).filter(Boolean)[0];
+    const can = p.status === "scheduled" || p.status === "failed";
+    return `<div class="post ${esc(p.status || "scheduled")}">
+      <div class="th" style="${p.thumb ? `background-image:url('${p.thumb}')` : ""}"></div>
+      <div style="min-width:0"><div><span class="t">${new Date(p.when * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span><span class="st">${esc(p.status || "scheduled")}</span></div>
+        <div class="nm">${esc((p.name || "").replace(/\.[^.]+$/, ""))}</div>
+        ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ""}
+        <div class="chips">${chips(p)}</div>
+        ${err && p.status === "failed" ? `<div class="err">${esc(err)}</div>` : ""}
+        <div class="acts">${can ? `<button data-a="now" data-id="${esc(p.id)}">${p.status === "failed" ? "Retry" : "Post now"}</button><button data-a="edit" data-id="${esc(p.id)}">Edit</button>` : ""}<button class="danger" data-a="del" data-id="${esc(p.id)}">Delete</button></div>
+      </div></div>`; }).join("")}</div>`).join("") : `<p class="muted" style="margin-top:14px">Nothing this week. Tap ＋ New post.</p>`;
+  document.querySelectorAll(".acts button").forEach(b => b.onclick = () => act(b.dataset.a, b.dataset.id, b));
+}
+async function refresh() {
+  if (S.busy || $("#sheet").classList.contains("on")) return;
+  try { await loadPosts(); render(); $("#acc").textContent = "Instagram · Facebook · YouTube · TikTok — posts go out from the cloud"; }
+  catch (e) { $("#acc").textContent = "⚠ " + e.message; }
+}
+async function act(a, id, b) {
+  const p = S.posts.find(x => x.id === id); if (!p) return;
+  if (a === "edit") return openSheet(p);
+  if (a === "del") {
+    if (!confirm(`Remove "${p.name || "this post"}"?${p.status === "posted" ? "\n\n(The published posts stay up — this only clears the record.)" : ""}`)) return;
+    b.disabled = true;
+    try { await gh("DELETE", `/repos/${REPO}/contents/${p._path}`, { message: "Removed: " + (p.name || ""), sha: p._sha }); toast("Removed"); }
+    catch (e) { toast(e.message, 4000); }
+    return refresh();
+  }
+  if (a === "now") {
+    if (p.status === "posting") return toast("It's going out right now");
+    if (p.uploaded && Date.now() / 1000 - p.uploaded > MAX_AHEAD) return toast("The uploaded video expired — make a new post", 4000);
+    b.disabled = true;
+    try { const q = Object.assign({}, p, { when: Date.now() / 1000, status: "scheduled" }); await writePost(q, "Updated: " + (p.name || "")); await dispatch(); toast("Sent — it goes out in the next few minutes", 3500); }
+    catch (e) { toast(e.message, 4000); }
+    setTimeout(refresh, 1500);
+  }
+}
+
+// ---- compose sheet ----
+function localInput(t) { const d = new Date(t * 1000); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+function syncYt() { $("#ytBox").style.display = $("#pYt").checked ? "" : "none"; }
+function openSheet(p) {
+  S.edit = p || null; S.file = null; S.thumb = p ? p.thumb || null : null;
+  $("#shTitle").textContent = p ? "Edit post" : "New post";
+  $("#ph").style.backgroundImage = S.thumb ? `url('${S.thumb}')` : ""; $("#ph").textContent = S.thumb ? "" : "＋";
+  $("#fName").textContent = p ? (p.name || "") + " — choose a video only to replace it" : "Camera roll, or Files → Dropbox for your CutMate exports.";
+  $("#file").value = ""; $("#cap").value = p ? p.caption || "" : "";
+  const pl = p ? p.platforms || {} : { ig: true, fb: true, yt: true, tt: true };
+  $("#pIg").checked = !!pl.ig && !(p && p.trial); $("#pTr").checked = !!pl.ig && !!(p && p.trial);
+  $("#pFb").checked = !!pl.fb; $("#pYt").checked = !!pl.yt; $("#pTt").checked = !!pl.tt;
+  $("#ytTitle").value = p ? p.title || "" : ""; $("#ytKids").value = p && p.yt_kids ? "yes" : "no"; $("#ytVis").value = (p && p.yt_vis) || "public";
+  const def = new Date(); def.setDate(def.getDate() + 1); def.setHours(9, 0, 0, 0);
+  const now = Date.now() / 1000;
+  $("#when").value = localInput(p && p.when > now ? p.when : def / 1000);
+  $("#when").min = localInput(now); $("#when").max = localInput(now + MAX_AHEAD);
+  $("#shMsg").textContent = ""; $("#prog").style.display = "none"; syncYt();
+  $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0;
+}
+function closeSheet() { $("#sheet").classList.remove("on"); S.edit = null; S.file = null; refresh(); }
+$("#pIg").onchange = () => { if ($("#pIg").checked) $("#pTr").checked = false; };
+$("#pTr").onchange = () => { if ($("#pTr").checked) $("#pIg").checked = false; };
+$("#pYt").onchange = syncYt;
+$("#when").onclick = () => { try { $("#when").showPicker(); } catch (e) {} };
+$("#file").onchange = async () => {
+  const f = $("#file").files[0]; if (!f) return;
+  S.file = f; $("#fName").textContent = `${f.name} · ${(f.size / 1e6).toFixed(0)} MB`;
+  if (!$("#ytTitle").value && !/^(IMG|VID|RPReplay|trim)[_.-]/i.test(f.name)) $("#ytTitle").value = f.name.replace(/\.[^.]+$/, "").slice(0, 90);
+  $("#ph").textContent = "…"; S.thumb = await makeThumb(f);
+  $("#ph").style.backgroundImage = S.thumb ? `url('${S.thumb}')` : ""; $("#ph").textContent = S.thumb ? "" : "🎬";
+};
+async function save(now) {
+  const plats = { ig: $("#pIg").checked || $("#pTr").checked, fb: $("#pFb").checked, yt: $("#pYt").checked, tt: $("#pTt").checked };
+  if (!Object.values(plats).some(Boolean)) return toast("Turn on at least one platform");
+  if (!S.file && !(S.edit && S.edit.video_url)) return toast("Choose a video first");
+  const t = Date.now() / 1000, when = now ? t : Math.max(new Date($("#when").value).getTime() / 1000 || t, t);
+  if (when > t + MAX_AHEAD) return toast("Schedule up to 6 days ahead", 3500);
+  if (S.edit && S.edit.status === "posting") return toast("That post is going out right now — wait a minute");
+  const p = Object.assign({}, S.edit || { id: newId(), created: t, source: "phone" });
+  Object.assign(p, { caption: $("#cap").value, platforms: plats, trial: $("#pTr").checked, title: $("#ytTitle").value.trim(),
+                     yt_vis: $("#ytVis").value, yt_kids: $("#ytKids").value === "yes", when, status: "scheduled" });
+  delete p.results; delete p.started; delete p.finished;
+  if (S.edit && S.edit.results) p.results = Object.fromEntries(Object.entries(S.edit.results).filter(([, r]) => r && r.ok));   // never post twice
+  S.busy = true; $("#bSched").disabled = $("#bNow").disabled = true;
+  try {
+    if (S.file) {
+      if (!S.file) throw new Error("no file");
+      $("#prog").style.display = "block"; $("#shMsg").textContent = "Uploading video…";
+      p.video_url = await upload(S.file, f => { $("#prog i").style.width = (f * 100).toFixed(0) + "%"; $("#shMsg").textContent = `Uploading video… ${(f * 100).toFixed(0)}%`; });
+      p.uploaded = Date.now() / 1000; p.name = S.file.name; p.thumb = S.thumb || null; p.root = null; p.path = null;
+    } else if (p.uploaded && t - p.uploaded > MAX_AHEAD) throw new Error("The uploaded video expired — choose the video again");
+    $("#shMsg").textContent = "Saving…";
+    await writePost(p, (S.edit ? "Updated: " : "Scheduled: ") + (p.name || ""));
+    if (when <= t + 90) await dispatch();
+    toast(now ? "Sent — it goes out in the next few minutes" : "Scheduled for " + new Date(when * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }), 3500);
+    S.busy = false; closeSheet();
+  } catch (e) { $("#shMsg").textContent = "✗ " + e.message; S.busy = false; }
+  finally { $("#bSched").disabled = $("#bNow").disabled = false; }
+}
+$("#bSched").onclick = () => save(false);
+$("#bNow").onclick = () => save(true);
+$("#shClose").onclick = closeSheet;
+$("#newBtn").onclick = () => openSheet(null);
+$("#wPrev").onclick = () => { S.off--; render(); };
+$("#wNext").onclick = () => { S.off++; render(); };
+
+// ---- keys ----
+$("#kGo").onclick = async () => {
+  const z = $("#kZn").value.trim(), g = $("#kGh").value.trim(); if (!z || !g) return ($("#kMsg").textContent = "Paste both keys");
+  $("#kGo").disabled = true; $("#kMsg").textContent = "Checking both keys…";
+  try {
+    await zn("GET", "/accounts", null, z);
+    const r = await fetch(`${GH}/repos/${REPO}`, { headers: { Authorization: "Bearer " + g } }).then(r => r.json());
+    if (!r.permissions || !r.permissions.push) throw new Error("That GitHub key can't write to cutmate-post");
+    localStorage.setItem("cm_zn", z); localStorage.setItem("cm_gh", g);
+    $("#kZn").value = $("#kGh").value = ""; start();
+  } catch (e) { $("#kMsg").textContent = "✗ " + e.message; }
+  finally { $("#kGo").disabled = false; }
+};
+$("#kOut").onclick = () => { if (!confirm("Remove the keys from this phone?")) return; try { localStorage.removeItem("cm_zn"); localStorage.removeItem("cm_gh"); } catch (e) {} location.reload(); };
+let timer;
+function start() {
+  const ok = K.zn && K.gh;
+  $("#setup").style.display = ok ? "none" : "block"; $("#main").style.display = ok ? "block" : "none";
+  if (!ok) { $("#acc").textContent = "Not connected yet"; return; }
+  refresh(); clearInterval(timer); timer = setInterval(refresh, 15000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+start();
+</script>
+</body>
+</html>

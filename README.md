@@ -1,4 +1,7 @@
 # cutmate-post
-CutMate's posting timer. CutMate (on JP's Mac) drops one file per scheduled post in `posts/`;
-a GitHub Action checks every 5 minutes and posts what's due to Instagram, Facebook, TikTok and YouTube.
-Tokens live in this repo's Actions secrets (`IG_TOKEN`, `ZERNIO_KEY`), never in files.
+
+Posting timer + phone page for CutMate.
+
+- `index.html` — phone page (GitHub Pages). Keys are pasted once and kept only on that phone.
+- `post.py` + `.github/workflows/post.yml` — every 5 min, posts what's due in `posts/` (IG/FB via Meta, TikTok/YouTube via Zernio).
+- `posts/<id>.json` — one file per post, written by CutMate on the Mac or by the phone page.
