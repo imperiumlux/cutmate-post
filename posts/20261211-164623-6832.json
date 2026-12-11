@@ -32,7 +32,14 @@
    "ok": true,
    "id": "1156492503783935",
    "url": "https://www.facebook.com/reel/1156492503783935",
-   "at": 1797025711.052302
+   "at": 1797025711.052302,
+   "fb_status": {
+    "video_status": "ready",
+    "uploading_phase": "complete",
+    "processing_phase": "complete",
+    "publishing_phase": "complete"
+   },
+   "checked": true
   },
   "tt": {
    "ok": true,
