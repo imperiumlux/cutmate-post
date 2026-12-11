@@ -14,7 +14,7 @@
  "yt_vis": "public",
  "yt_kids": false,
  "when": 1797027972.294,
- "status": "posting",
+ "status": "posted",
  "video_url": "https://media.zernio.com/temp/1797027972538_b10f1eff22e3cbd2_IMG_9198.mov",
  "uploaded": 1797027981.116,
  "name": "IMG_9198.mov",
@@ -35,6 +35,19 @@
    "id": "2436060250133787",
    "url": "https://www.facebook.com/reel/2436060250133787",
    "at": 1797028097.7891033
+  },
+  "tt": {
+   "ok": true,
+   "url": null,
+   "zernio": "6b1c7903242374b13678d2b8",
+   "at": 1797028262.5420275
+  },
+  "yt": {
+   "ok": true,
+   "url": "https://www.youtube.com/watch?v=EAxQCidwoHQ",
+   "zernio": "6b1c7903242374b13678d2b8",
+   "at": 1797028262.5420299
   }
- }
+ },
+ "finished": 1797028262.542035
 }
