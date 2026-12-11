@@ -14,11 +14,12 @@
  "yt_vis": "public",
  "yt_kids": false,
  "when": 1797027972.294,
- "status": "scheduled",
+ "status": "posting",
  "video_url": "https://media.zernio.com/temp/1797027972538_b10f1eff22e3cbd2_IMG_9198.mov",
  "uploaded": 1797027981.116,
  "name": "IMG_9198.mov",
  "thumb": null,
  "root": null,
- "path": null
+ "path": null,
+ "started": 1797027990.3768497
 }
