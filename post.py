@@ -93,7 +93,59 @@ def post_fb(p):
         raise RuntimeError(f"upload failed: {up}")
     graph("POST", f"{PAGE_ID}/video_reels", {"upload_phase": "finish", "video_id": vid,
                                              "video_state": "PUBLISHED", "description": p.get("caption") or ""})
-    return {"ok": True, "id": vid, "url": f"https://www.facebook.com/reel/{vid}"}
+    r = {"ok": True, "id": vid, "url": f"https://www.facebook.com/reel/{vid}"}
+    for _ in range(36):   # Facebook processes after "finish": wait up to ~6 min to see it really went live
+        time.sleep(10)
+        v = fb_check(r)
+        if v != "wait":
+            return r
+    r["verify"] = True   # still processing: the next runs keep checking it
+    return r
+
+
+def fb_check(r):
+    """Ask Facebook how the reel is doing (docs: GET video-id?fields=status). Updates r; returns done|wait|error."""
+    try:
+        st = graph("GET", r["id"], {"fields": "status"}).get("status") or {}
+    except Exception as e:
+        r["check_error"] = str(e)[:200]
+        return "wait"
+    r["fb_status"] = {k: (st.get(k) or {}).get("status") if isinstance(st.get(k), dict) else st.get(k)
+                      for k in ("video_status", "uploading_phase", "processing_phase", "publishing_phase")}
+    errs = []
+    for k in ("uploading_phase", "processing_phase", "publishing_phase"):
+        ph = st.get(k) if isinstance(st.get(k), dict) else {}
+        if ph.get("status") == "error" or ph.get("errors"):
+            errs += [e.get("message") if isinstance(e, dict) else str(e) for e in (ph.get("errors") or [])] or [f"{k} failed"]
+    if st.get("video_status") == "error" or errs:
+        r.update(ok=False, error="Facebook couldn't publish the video: " + "; ".join(x for x in errs if x)[:300] if errs else "Facebook couldn't publish the video")
+        r.pop("verify", None)
+        return "error"
+    pub = st.get("publishing_phase") if isinstance(st.get("publishing_phase"), dict) else {}
+    if pub.get("status") == "complete" or st.get("video_status") == "ready" and pub.get("publish_status") == "published":
+        r.pop("verify", None); r["checked"] = True
+        return "done"
+    return "wait"
+
+
+def verify_fb():
+    """Re-check Facebook reels that were sent but not yet confirmed live (posts from the last 2 days)."""
+    for f in sorted(glob.glob("posts/*.json")):
+        try:
+            p = json.load(open(f))
+        except Exception:
+            continue
+        r = (p.get("results") or {}).get("fb")
+        if not r or not r.get("ok") or r.get("checked") or not r.get("id") or time.time() - (r.get("at") or 0) > 2 * 86400:
+            continue
+        before = json.dumps(r, sort_keys=True)
+        v = fb_check(r)
+        if v == "error":
+            p["status"] = "failed"
+        if json.dumps(r, sort_keys=True) != before:
+            p["results"]["fb"] = r
+            save(f, p, f"Facebook check ({v}): {p.get('name')}")
+            print("fb check", p.get("name"), v, json.dumps(r)[:400])
 
 
 # ---------------- Zernio (TikTok + YouTube) ----------------
@@ -200,4 +252,6 @@ if __name__ == "__main__":
         print("IG_TOKEN secret is missing")
     for _, f in sorted(due):
         run(f)
+    if IG_TOKEN:
+        verify_fb()
     print(f"{len(due)} post(s) due")
