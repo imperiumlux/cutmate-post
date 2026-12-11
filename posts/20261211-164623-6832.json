@@ -19,5 +19,14 @@
  "video_url": "https://media.zernio.com/temp/1797025583421_22587ef4a91a0c8e_Reaction_-_Jensen_Huang_-_Version_A__Main_b.mp4",
  "uploaded": 1797025583.079484,
  "status": "posting",
- "started": 1797025598.850114
+ "started": 1797025598.850114,
+ "results": {
+  "ig": {
+   "ok": true,
+   "id": "18120507116041190",
+   "url": "https://www.instagram.com/reel/Dg0unRpu2y1/",
+   "trial": true,
+   "at": 1797025692.9966407
+  }
+ }
 }
