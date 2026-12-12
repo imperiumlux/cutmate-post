@@ -29,6 +29,19 @@
    "url": "https://www.instagram.com/reel/Dg22kE-Pkfw/",
    "trial": true,
    "at": 1797096969.4610498
+  },
+  "fb": {
+   "ok": true,
+   "id": "1474165470972425",
+   "url": "https://www.facebook.com/reel/1474165470972425",
+   "fb_status": {
+    "video_status": "ready",
+    "uploading_phase": "complete",
+    "processing_phase": "complete",
+    "publishing_phase": "complete"
+   },
+   "checked": true,
+   "at": 1797097022.3446715
   }
  }
 }
