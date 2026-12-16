@@ -21,5 +21,20 @@
  "thumb": null,
  "root": null,
  "path": null,
- "started": 1797442544.96848
+ "started": 1797442544.96848,
+ "results": {
+  "fb": {
+   "ok": true,
+   "id": "2478032606061591",
+   "url": "https://www.facebook.com/reel/2478032606061591",
+   "fb_status": {
+    "video_status": "ready",
+    "uploading_phase": "complete",
+    "processing_phase": "complete",
+    "publishing_phase": "complete"
+   },
+   "checked": true,
+   "at": 1797442596.5003564
+  }
+ }
 }
