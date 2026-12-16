@@ -38,7 +38,7 @@ textarea { min-height: 96px; resize: vertical; }
 .sheet.on { display: block; }
 .sheet-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .pick { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
-.pick .ph { width: 96px; aspect-ratio: 9/16; border-radius: 10px; background: #000 center/cover; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 28px; }
+.pick .ph { overflow: hidden; width: 96px; aspect-ratio: 9/16; border-radius: 10px; background: #000 center/cover; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 28px; }
 .plats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .plat { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 14px; }
 .plat input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
@@ -61,7 +61,8 @@ textarea { min-height: 96px; resize: vertical; }
 .dgroup h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
 .post { display: grid; grid-template-columns: 54px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
 .post.posting { border-left-color: var(--warn); } .post.posted { border-left-color: var(--ok); } .post.failed { border-left-color: var(--bad); }
-.post .th { width: 54px; aspect-ratio: 9/16; border-radius: 7px; background: #000 center/cover; }
+.post .th { width: 54px; aspect-ratio: 9/16; border-radius: 7px; background: #000 center/cover; overflow: hidden; }
+.ph video, .th video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; background: #000; }
 .post .t { font-weight: 700; } .post .st { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; color: var(--muted); }
 .post.failed .st { color: var(--bad); } .post.posted .st { color: var(--ok); } .post.posting .st { color: var(--warn); }
 .post .nm { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -186,15 +187,24 @@ const newId = () => { const d = new Date(), z = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}-${Math.random().toString(16).slice(2, 6)}`; };
 
 // ---- video: thumbnail + upload to Zernio storage ----
-function makeThumb(file) {
+const vidTag = src => `<video muted playsinline webkit-playsinline preload="metadata" src="${esc(src)}#t=0.1"></video>`;
+function grab(v) {   // current frame of a loaded <video> -> small JPEG (null if the browser can't draw it)
+  try { if (v.readyState < 2 || !v.videoWidth) return null;
+    const w = 135, h = Math.round(w * v.videoHeight / v.videoWidth), c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.drawImage(v, 0, 0, w, h);
+    const px = g.getImageData(w >> 1, h >> 1, 1, 1).data; if (px[3] === 0) return null;
+    return c.toDataURL("image/jpeg", 0.6); } catch (e) { return null; }
+}
+function makeThumb(v) {
   return new Promise(res => {
-    const v = document.createElement("video"), url = URL.createObjectURL(file); let done = false;
-    const fin = x => { if (done) return; done = true; URL.revokeObjectURL(url); res(x); };
-    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
-    v.onloadeddata = () => { try { v.currentTime = Math.min(0.6, (v.duration || 1) / 3); } catch (e) { fin(null); } };
-    v.onseeked = () => { try { const w = 135, h = Math.round(w * (v.videoHeight / v.videoWidth || 16 / 9)); const c = document.createElement("canvas"); c.width = w; c.height = h;
-      c.getContext("2d").drawImage(v, 0, 0, w, h); fin(c.toDataURL("image/jpeg", 0.6)); } catch (e) { fin(null); } };
-    v.onerror = () => fin(null); setTimeout(() => fin(null), 8000);
+    let done = false; const fin = x => { if (!done) { done = true; res(x); } };
+    const tryGrab = () => { const t = grab(v); if (t) fin(t); };
+    v.addEventListener("loadeddata", tryGrab); v.addEventListener("seeked", tryGrab); v.addEventListener("canplay", tryGrab);
+    v.addEventListener("error", () => fin(null));
+    tryGrab();
+    setTimeout(() => { if (done) return;   // iPhone sometimes waits to decode until playback starts: play muted for a moment
+      const pl = v.play(); if (pl && pl.then) pl.then(() => setTimeout(() => { v.pause(); tryGrab(); }, 300)).catch(() => {}); }, 2500);
+    setTimeout(() => fin(grab(v)), 25000);
   });
 }
 async function upload(file, onp) {
@@ -236,7 +246,7 @@ function render() {
     const err = Object.values(p.results || {}).map(r => r && r.error).filter(Boolean)[0];
     const can = p.status === "scheduled" || p.status === "failed";
     return `<div class="post ${esc(p.status || "scheduled")}">
-      <div class="th" style="${p.thumb ? `background-image:url('${p.thumb}')` : ""}"></div>
+      <div class="th" style="${p.thumb ? `background-image:url('${p.thumb}')` : ""}">${!p.thumb && p.video_url ? vidTag(p.video_url) : ""}</div>
       <div style="min-width:0"><div><span class="t">${new Date(p.when * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span><span class="st">${esc(p.status || "scheduled")}</span></div>
         <div class="nm">${esc((p.name || "").replace(/\.[^.]+$/, ""))}</div>
         ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ""}
@@ -248,7 +258,8 @@ function render() {
 }
 async function refresh() {
   if (S.busy || $("#sheet").classList.contains("on")) return;
-  try { await loadPosts(); render(); $("#acc").textContent = "Instagram · Facebook · YouTube · TikTok — posts go out from the cloud"; }
+  try { await loadPosts(); const sig = JSON.stringify(S.posts.map(p => [p.id, p.status, p.when, p.thumb ? 1 : 0, p.results]));
+    if (sig !== S.sig) { S.sig = sig; render(); } $("#acc").textContent = "Instagram · Facebook · YouTube · TikTok — posts go out from the cloud"; }
   catch (e) { $("#acc").textContent = "⚠ " + e.message; }
 }
 async function act(a, id, b) {
@@ -277,7 +288,9 @@ function syncYt() { $("#ytBox").style.display = $("#pYt").checked ? "" : "none";
 function openSheet(p) {
   S.edit = p || null; S.file = null; S.thumb = p ? p.thumb || null : null;
   $("#shTitle").textContent = p ? "Edit post" : "New post";
-  $("#ph").style.backgroundImage = S.thumb ? `url('${S.thumb}')` : ""; $("#ph").textContent = S.thumb ? "" : "＋";
+  if (S.prevUrl) { URL.revokeObjectURL(S.prevUrl); S.prevUrl = null; }
+  $("#ph").style.backgroundImage = S.thumb ? `url('${S.thumb}')` : "";
+  $("#ph").innerHTML = S.thumb ? "" : p && p.video_url ? vidTag(p.video_url) : "＋";
   $("#fName").textContent = p ? (p.name || "") + " — choose a video only to replace it" : "Camera roll, or Files → Dropbox for your CutMate exports.";
   $("#file").value = ""; $("#cap").value = p ? p.caption || "" : "";
   const pl = p ? p.platforms || {} : { ig: true, fb: true, yt: true, tt: true };
@@ -291,7 +304,7 @@ function openSheet(p) {
   $("#shMsg").textContent = ""; $("#prog").style.display = "none"; syncYt();
   $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0;
 }
-function closeSheet() { $("#sheet").classList.remove("on"); S.edit = null; S.file = null; refresh(); }
+function closeSheet() { if (S.prevUrl) { URL.revokeObjectURL(S.prevUrl); S.prevUrl = null; } $("#ph").innerHTML = ""; $("#sheet").classList.remove("on"); S.edit = null; S.file = null; refresh(); }
 $("#pIg").onchange = () => { if ($("#pIg").checked) $("#pTr").checked = false; };
 $("#pTr").onchange = () => { if ($("#pTr").checked) $("#pIg").checked = false; };
 $("#pYt").onchange = syncYt;
@@ -300,8 +313,11 @@ $("#file").onchange = async () => {
   const f = $("#file").files[0]; if (!f) return;
   S.file = f; $("#fName").textContent = `${f.name} · ${(f.size / 1e6).toFixed(0)} MB`;
   if (!$("#ytTitle").value && !/^(IMG|VID|RPReplay|trim)[_.-]/i.test(f.name)) $("#ytTitle").value = f.name.replace(/\.[^.]+$/, "").slice(0, 90);
-  $("#ph").textContent = "…"; S.thumb = await makeThumb(f);
-  $("#ph").style.backgroundImage = S.thumb ? `url('${S.thumb}')` : ""; $("#ph").textContent = S.thumb ? "" : "🎬";
+  if (S.prevUrl) URL.revokeObjectURL(S.prevUrl);
+  S.prevUrl = URL.createObjectURL(f); S.thumb = null;
+  $("#ph").style.backgroundImage = ""; $("#ph").innerHTML = vidTag(S.prevUrl);   // the video itself is the preview
+  const v = $("#ph video"); const mine = f;
+  makeThumb(v).then(t => { if (S.file === mine) S.thumb = t; });
 };
 async function save(now) {
   const plats = { ig: $("#pIg").checked || $("#pTr").checked, fb: $("#pFb").checked, yt: $("#pYt").checked, tt: $("#pTt").checked };
@@ -321,7 +337,7 @@ async function save(now) {
       if (!S.file) throw new Error("no file");
       $("#prog").style.display = "block"; $("#shMsg").textContent = "Uploading video…";
       p.video_url = await upload(S.file, f => { $("#prog i").style.width = (f * 100).toFixed(0) + "%"; $("#shMsg").textContent = `Uploading video… ${(f * 100).toFixed(0)}%`; });
-      p.uploaded = Date.now() / 1000; p.name = S.file.name; p.thumb = S.thumb || null; p.root = null; p.path = null;
+      p.uploaded = Date.now() / 1000; p.name = S.file.name; p.thumb = S.thumb || ($("#ph video") && grab($("#ph video"))) || null; p.root = null; p.path = null;
     } else if (p.uploaded && t - p.uploaded > MAX_AHEAD) throw new Error("The uploaded video expired — choose the video again");
     $("#shMsg").textContent = "Saving…";
     await writePost(p, (S.edit ? "Updated: " : "Scheduled: ") + (p.name || ""));

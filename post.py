@@ -210,8 +210,48 @@ def post_zernio(p, keys):
     return out
 
 
+def make_thumb(p):
+    """Small JPEG preview (data URL) from the uploaded video, so the phone page and calendar always show it."""
+    if p.get("thumb") or not p.get("video_url"):
+        return False
+    try:
+        out = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", "0.5", "-i", p["video_url"], "-frames:v", "1",
+                              "-vf", "scale=135:-2", "-q:v", "6", "-f", "image2", "-c:v", "mjpeg", "pipe:1"],
+                             capture_output=True, timeout=120).stdout
+        if len(out) > 500:
+            import base64
+            p["thumb"] = "data:image/jpeg;base64," + base64.b64encode(out).decode()
+            return True
+    except Exception as e:
+        print("thumb failed:", e)
+    return False
+
+
+def thumbs_backfill():
+    for f in sorted(glob.glob("posts/*.json")):
+        try:
+            p = json.load(open(f))
+        except Exception:
+            continue
+        if p.get("status") != "posting" and not p.get("thumb") and not p.get("thumb_tried") and p.get("video_url"):
+            ok = make_thumb(p)
+            git("pull", "-q", "--rebase")   # re-read the newest version so an edit made meanwhile is kept
+            try:
+                cur = json.load(open(f))
+            except Exception:
+                continue
+            if cur.get("thumb"):
+                continue
+            if ok:
+                cur["thumb"] = p["thumb"]
+            else:
+                cur["thumb_tried"] = True   # video gone (Zernio deletes used uploads): don't retry every 5 min
+            save(f, cur, f"Preview: {cur.get('name')}")
+
+
 def run(path):
     p = json.load(open(path))
+    make_thumb(p)
     res = dict(p.get("results") or {})
     todo = [k for k in ("ig", "fb", "tt", "yt") if (p.get("platforms") or {}).get(k) and not (res.get(k) or {}).get("ok")]
     p["status"] = "posting"; p["started"] = time.time()
@@ -254,4 +294,5 @@ if __name__ == "__main__":
         run(f)
     if IG_TOKEN:
         verify_fb()
+    thumbs_backfill()
     print(f"{len(due)} post(s) due")
