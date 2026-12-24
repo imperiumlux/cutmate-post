@@ -298,7 +298,8 @@ function openSheet(p) {
   $("#pIg").checked = !!pl.ig && !(p && p.trial); $("#pTr").checked = !!pl.ig && !!(p && p.trial);
   $("#pFb").checked = !!pl.fb; $("#pYt").checked = !!pl.yt; $("#pTt").checked = !!pl.tt;
   $("#ytTitle").value = p ? p.title || "" : ""; $("#ytKids").value = p && p.yt_kids ? "yes" : "no"; $("#ytVis").value = (p && p.yt_vis) || "public";
-  const def = new Date(); def.setDate(def.getDate() + 1); def.setHours(9, 0, 0, 0);
+  const def = new Date(); def.setHours(12, 30, 0, 0);   // default: today 12:30 PM (tomorrow 12:30 PM once that has passed)
+  if (def.getTime() <= Date.now()) def.setDate(def.getDate() + 1);
   const now = Date.now() / 1000;
   $("#when").value = localInput(p && p.when > now ? p.when : def / 1000);
   $("#when").min = localInput(now); $("#when").max = localInput(now + MAX_AHEAD);
