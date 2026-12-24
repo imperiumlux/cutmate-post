@@ -14,7 +14,7 @@
  "yt_vis": "public",
  "yt_kids": false,
  "when": 1798133208.545,
- "status": "posting",
+ "status": "posted",
  "video_url": "https://media.zernio.com/temp/1798133208896_c5bd1eb146652816_34A80209-359C-49D8-9482-02A9AF697989.mov",
  "uploaded": 1798133214.463,
  "name": "34A80209-359C-49D8-9482-02A9AF697989.mov",
@@ -35,6 +35,19 @@
    },
    "checked": true,
    "at": 1798133306.3326828
+  },
+  "tt": {
+   "ok": true,
+   "url": null,
+   "zernio": "6b2d563cafc90d937da4721f",
+   "at": 1798133336.842544
+  },
+  "yt": {
+   "ok": true,
+   "url": "https://www.youtube.com/watch?v=42IUID-4L6Y",
+   "zernio": "6b2d563cafc90d937da4721f",
+   "at": 1798133336.842546
   }
- }
+ },
+ "finished": 1798133336.8425503
 }
