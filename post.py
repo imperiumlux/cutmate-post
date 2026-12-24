@@ -210,12 +210,35 @@ def post_zernio(p, keys):
     return out
 
 
+_FF = []
+def ffmpeg_bin():
+    """GitHub's runner has no ffmpeg: fetch a static one once per run (pip imageio-ffmpeg, a few seconds)."""
+    if not _FF:
+        import shutil
+        b = shutil.which("ffmpeg")
+        if not b:
+            for extra in (["--break-system-packages"], []):   # Ubuntu's Python refuses plain pip installs
+                if subprocess.run(["python3", "-m", "pip", "install", "-q", *extra, "imageio-ffmpeg"], capture_output=True, timeout=180).returncode == 0:
+                    break
+            try:
+                import importlib, imageio_ffmpeg
+                importlib.invalidate_caches()
+                b = imageio_ffmpeg.get_ffmpeg_exe()
+            except Exception as e:
+                print("no ffmpeg:", e)
+        _FF.append(b)
+    return _FF[0]
+
+
 def make_thumb(p):
     """Small JPEG preview (data URL) from the uploaded video, so the phone page and calendar always show it."""
     if p.get("thumb") or not p.get("video_url"):
         return False
     try:
-        out = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", "0.5", "-i", p["video_url"], "-frames:v", "1",
+        ff = ffmpeg_bin()
+        if not ff:
+            return False
+        out = subprocess.run([ff, "-loglevel", "error", "-ss", "0.5", "-i", p["video_url"], "-frames:v", "1",
                               "-vf", "scale=135:-2", "-q:v", "6", "-f", "image2", "-c:v", "mjpeg", "pipe:1"],
                              capture_output=True, timeout=120).stdout
         if len(out) > 500:

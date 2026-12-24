@@ -317,7 +317,7 @@ $("#file").onchange = async () => {
   if (!$("#ytTitle").value && !/^(IMG|VID|RPReplay|trim)[_.-]/i.test(f.name)) $("#ytTitle").value = f.name.replace(/\.[^.]+$/, "").slice(0, 90);
   if (S.prevUrl) URL.revokeObjectURL(S.prevUrl);
   S.prevUrl = URL.createObjectURL(f); S.thumb = null;
-  $("#ph").style.backgroundImage = ""; $("#ph").innerHTML = vidTag(S.prevUrl);   // the video itself is the preview
+  $("#ph").style.backgroundImage = ""; $("#ph").innerHTML = vidTag(S.prevUrl).replace("<video ", "<video autoplay loop ");   // the video itself is the preview (silent loop)
   const v = $("#ph video"); const mine = f;
   makeThumb(v).then(t => { if (S.file === mine) S.thumb = t; });
 };
@@ -343,7 +343,7 @@ async function save(now) {
     } else if (p.uploaded && t - p.uploaded > MAX_AHEAD) throw new Error("The uploaded video expired — choose the video again");
     $("#shMsg").textContent = "Saving…";
     await writePost(p, (S.edit ? "Updated: " : "Scheduled: ") + (p.name || ""));
-    if (when <= t + 90) await dispatch();
+    await dispatch();   // wake the runner now: it posts only what's due, and makes the preview image while the video still exists
     toast(now ? "Sent — it goes out in the next few minutes" : "Scheduled for " + new Date(when * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }), 3500);
     S.busy = false; closeSheet();
   } catch (e) { $("#shMsg").textContent = "✗ " + e.message; S.busy = false; }
