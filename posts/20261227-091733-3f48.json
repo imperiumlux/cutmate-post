@@ -14,7 +14,7 @@
  "yt_vis": "public",
  "yt_kids": false,
  "when": 1798392600,
- "status": "posting",
+ "status": "posted",
  "video_url": "https://media.zernio.com/temp/1798381053890_6ef1eb1111daf56c_B03FB6DF-65EC-434E-BBEF-56120A5B56B9.mov",
  "uploaded": 1798381064.638,
  "name": "B03FB6DF-65EC-434E-BBEF-56120A5B56B9.mov",
@@ -36,6 +36,19 @@
    },
    "checked": true,
    "at": 1798392950.7580614
+  },
+  "tt": {
+   "ok": true,
+   "url": "https://www.tiktok.com/@juanpablogomez.g/video/7724038846815489294",
+   "zernio": "6b314c78368f71fb7cce758c",
+   "at": 1798393012.2331605
+  },
+  "yt": {
+   "ok": true,
+   "url": "https://www.youtube.com/watch?v=V8g6W89SQdE",
+   "zernio": "6b314c78368f71fb7cce758c",
+   "at": 1798393012.2331624
   }
- }
+ },
+ "finished": 1798393012.233168
 }
