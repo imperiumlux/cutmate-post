@@ -14,12 +14,13 @@
  "yt_vis": "public",
  "yt_kids": false,
  "when": 1798738200,
- "status": "scheduled",
+ "status": "posting",
  "video_url": "https://media.zernio.com/temp/1798723556314_d9ae4e2240f1ebe0_10D82DCD-36B4-4219-B48F-6AD8F6C9B4E2.mov",
  "uploaded": 1798723574.916,
  "name": "10D82DCD-36B4-4219-B48F-6AD8F6C9B4E2.mov",
  "thumb": null,
  "root": null,
  "path": null,
- "thumb_tried": true
+ "thumb_tried": true,
+ "started": 1798738442.7718205
 }
